@@ -1,0 +1,34 @@
+# Rapatrie une fois les photos de l'ancien site Wix dans le dossier img/
+name: Rapatrier les photos
+on:
+  push:
+    paths: ['.github/workflows/photos.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  photos:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Télécharger les photos
+        run: |
+          mkdir -p img
+          B=https://static.wixstatic.com/media
+          get(){ curl -fsSL "$B/$2/v1/fit/w_1920,h_1920,q_82/photo.jpg" -o "img/$1.jpg"; }
+          get fond    d6efdd_41dae766083a425eafa51aa346ba095b~mv2.jpg
+          get europe1 d6efdd_08cda2838e9346d48c0eee77e49851cf~mv2.jpg
+          get europe2 d6efdd_e489c2e0635a4ecd85fc38c4a0269183~mv2.jpg
+          get inter   d6efdd_fdcb12628f574bd1bfe4b0ccc6bf7f76~mv2.jpg
+          get itaev   d6efdd_0f2a757acdcf45c297b564c8567ad408~mv2_d_2573_1992_s_2.jpg
+          get tomov   d6efdd_a56f2206254a45dcbd0770c5bac692c9~mv2.jpg
+          get eddouh  d6efdd_ad169e82b7eb40cdb6438c9cf581b945~mv2.jpg
+          curl -fsSL "$B/d6efdd_08cda2838e9346d48c0eee77e49851cf~mv2.jpg/v1/fill/w_1200,h_630,al_c,q_82/photo.jpg" -o img/og.jpg
+          ls -la img
+      - name: Enregistrer dans le dépôt
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add img
+          git diff --cached --quiet || git commit -m "Photos rapatriées depuis Wix"
+          git push
